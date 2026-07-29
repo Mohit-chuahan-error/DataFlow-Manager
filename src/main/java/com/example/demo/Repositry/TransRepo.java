@@ -11,6 +11,6 @@ import com.example.demo.Entity.Irfbtransaction;
 
 
 @Repository
-public interface TransRepo extends JpaRepository<Irfbtransaction, String> {
+public interface TransRepo extends JpaRepository<Irfbtransaction, Long> {
     
 }

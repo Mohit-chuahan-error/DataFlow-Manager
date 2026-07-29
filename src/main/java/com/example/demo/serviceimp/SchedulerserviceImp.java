@@ -27,37 +27,81 @@ public class SchedulerserviceImp implements Schedulerservice{
     @Override
     public ResponseEntity<List<Map<String, Object>>> getdataredis() {
 
-    	final String CACHE_KEY = "IR_FB_TRANSACTION::ALL";
+        final String CACHE_KEY = "IR_FB_TRANSACTION::ALL";
+
         try {
-            // 1️⃣ Check Redis
-            List<Map<String, Object>> cachedData =
-                    (List<Map<String, Object>>) redisTemplate.opsForValue().get(CACHE_KEY);
+
+            // 1. Redis check
+            List<Map<String,Object>> cachedData =
+                (List<Map<String,Object>>) redisTemplate
+                .opsForValue()
+                .get(CACHE_KEY);
+
 
             if (cachedData != null) {
+
                 System.out.println("Fetched from Redis");
+
                 return ResponseEntity.ok(cachedData);
             }
 
-            // 2️⃣ Fetch from Oracle
+
+            // 2. Simulate slow database
+            Thread.sleep(2000);
+
+
+            // 3. Oracle query
             String sql = "select * from IR_FB_TRANSACTION";
-            List<Map<String, Object>> data = jdbcTemplate.queryForList(sql);
 
-            // 3️⃣ Save to Redis (with TTL)
-            redisTemplate.opsForValue().set(
-                    CACHE_KEY,
-                    data,
-                    Duration.ofMinutes(5) // cache for 5 minutes
-            );
+            List<Map<String,Object>> data =
+                    jdbcTemplate.queryForList(sql);
 
-            System.out.println("Fetched from Oracle & cached in Redis");
+
+            // 4. Save Redis
+            redisTemplate.opsForValue()
+                    .set(
+                        CACHE_KEY,
+                        data,
+                        Duration.ofMinutes(5)
+                    );
+
+
+            System.out.println("Fetched from Oracle & cached");
+
             return ResponseEntity.ok(data);
 
-        } catch (Exception e) {
+
+        } catch(Exception e) {
+
             System.out.println("exception is " + e);
+
             return ResponseEntity.internalServerError().build();
         }
     }
 	
+	
+	
+
+
+	@Override
+	public ResponseEntity<List<Map<String, Object>>> getdata() {
+
+	    try {
+
+	        Thread.sleep(2000); // simulate slow database/API
+
+	        String sql = "select * from IR_FB_TRANSACTION";
+
+	        List<Map<String,Object>> data =
+	                jdbcTemplate.queryForList(sql);
+
+	        return ResponseEntity.ok(data);
+
+	    } catch(Exception e) {
+	        e.printStackTrace();
+	        return ResponseEntity.internalServerError().build();
+	    }
+	}
 	
 	@Override
 	public void datadb() {
@@ -79,25 +123,6 @@ public class SchedulerserviceImp implements Schedulerservice{
 		catch (Exception e) {
 			System.out.println("exception is "+e);
 		}
-	
-	
-	}
-
-
-	@Override
-	public ResponseEntity<List<Map<String, Object>>>  getdata() {
-		// TODO Auto-generated method stub
-		List<Map<String, Object>> data=null;
-		try {
-		
-		String sql = "select * from IR_FB_TRANSACTION";
-
-		data=jdbcTemplate.queryForList(sql);
-	}
-		catch (Exception e) {
-			System.out.println("exception is "+e);
-		}
-		return ResponseEntity.ok(data);
 	
 	
 	}
