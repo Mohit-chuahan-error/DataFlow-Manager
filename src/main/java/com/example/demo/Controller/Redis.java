@@ -27,13 +27,13 @@ public ResponseEntity<List<Map<String, Object>>>  data(){
        
     }
 
-@GetMapping("withredis")
-public ResponseEntity<List<Map<String, Object>>>  dataredis(){
-
-     return   schedulerservice.getdataredis();
+	@GetMapping("withredis")
+	public ResponseEntity<List<Map<String, Object>>>  dataredis(){
 	
-       
-    }
+	     return   schedulerservice.getdataredis();
+		
+	       
+	    }
 {
 	
 }
